@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI Powered Notes meeting recorder and summary dashboard" />
+    <title>AI Powered Notetaking  | Private Meeting Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="background-orb background-orb-a"></div>
+    <div class="background-orb background-orb-b"></div>
+
+    <main class="shell">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">AI Powered Notetaking</span>
+          <h1>A private meeting vault for signed-in users only.</h1>
+          <p>
+            Sign in to upload recorded meeting audio, then review only your own recordings,
+            transcript, summary, and action items.
+          </p>
+          <div class="hero-stats">
+            <article>
+              <strong>Private</strong>
+              <span>login required</span>
+            </article>
+            <article>
+              <strong>Audio</strong>
+              <span>upload and store</span>
+            </article>
+            <article>
+              <strong>AI</strong>
+              <span>summary and takeaways</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="auth-panel" id="auth-panel">
+          <div class="auth-toggle" role="tablist" aria-label="Authentication mode">
+            <button class="toggle-btn active" data-mode="login" type="button">Login</button>
+            <button class="toggle-btn" data-mode="register" type="button">Register</button>
+          </div>
+
+          <form id="auth-form" class="stacked-form">
+            <label>
+              Name
+              <input id="auth-name" type="text" placeholder="Jordan Lee" autocomplete="name" />
+            </label>
+            <label>
+              Email
+              <input id="auth-email" type="email" placeholder="jordan@company.com" autocomplete="email" />
+            </label>
+            <label>
+              Password
+              <input id="auth-password" type="password" placeholder="••••••••" autocomplete="current-password" />
+            </label>
+            <button class="primary-btn" type="submit">Continue</button>
+            <p class="form-hint">This app signs users in against the Django API and keeps each person’s recordings private.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <header class="dashboard-header">
+          <div>
+            <span class="eyebrow">Your workspace</span>
+            <h2 id="welcome-message">Welcome back</h2>
+            <p>
+              Upload a recorded meeting audio file. You will only see your own recordings and your
+              own statistics.
+            </p>
+          </div>
+
+          <div class="user-chip">
+            <div>
+              <span id="user-name">Guest</span>
+              <small id="user-email">guest@example.com</small>
+            </div>
+            <button class="ghost-btn" id="logout-btn" type="button">Log out</button>
+          </div>
+        </header>
+
+        <div class="workspace-grid">
+          <section class="panel upload-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">New recording</span>
+                <h3>Upload meeting audio</h3>
+              </div>
+              <span class="pill">Audio only</span>
+            </div>
+
+            <form id="upload-form" class="stacked-form upload-form">
+              <label>
+                Meeting title
+                <input id="meeting-title" type="text" placeholder="Weekly product sync" required />
+              </label>
+              <label>
+                Recording file
+                <input id="meeting-audio" type="file" accept="audio/*" required />
+              </label>
+              <label>
+                Notes
+                <textarea
+                  id="meeting-notes"
+                  rows="4"
+                  placeholder="Optional context for the AI summary and takeaway extraction."
+                ></textarea>
+              </label>
+              <button class="primary-btn" type="submit">Save recording</button>
+              <p class="form-hint">
+                Uploads are sent to the Django API and stored per user so the dashboard behaves
+                like a private meeting vault.
+              </p>
+            </form>
+          </section>
+
+          <section class="panel stats-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">My statistics</span>
+                <h3>Your activity</h3>
+              </div>
+              <span class="pill" id="stats-scope">Personal</span>
+            </div>
+
+            <div class="stats-grid" id="stats-grid">
+              <article class="stat-card">
+                <strong id="stat-recordings">0</strong>
+                <span>recordings</span>
+              </article>
+              <article class="stat-card">
+                <strong id="stat-notes">0</strong>
+                <span>with notes</span>
+              </article>
+              <article class="stat-card hidden" id="admin-stat-card">
+                <strong id="stat-total-users">0</strong>
+                <span>users visible to admin</span>
+              </article>
+            </div>
+
+            <div class="admin-overview hidden" id="admin-overview">
+              <h4>Admin overview</h4>
+              <ul id="admin-overview-list"></ul>
+            </div>
+          </section>
+
+          <section class="panel list-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">Meetings</span>
+                <h3>Recent recordings</h3>
+              </div>
+              <span class="pill" id="recording-count">0 items</span>
+            </div>
+            <div id="recording-list" class="recording-list"></div>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">Meeting insight</span>
+                <h3>Transcript and takeaways</h3>
+              </div>
+              <span class="pill" id="recording-duration">--:--</span>
+            </div>
+
+            <article id="detail-empty" class="empty-state">
+              <h4>Select a meeting</h4>
+              <p>
+                Upload a recording, then click it in the list to review the transcript, summary,
+                and action items.
+              </p>
+            </article>
+
+            <article id="detail-content" class="detail-content hidden">
+              <div class="detail-title-row">
+                <div>
+                  <span class="detail-label">Title</span>
+                  <h4 id="detail-title"></h4>
+                </div>
+                <span class="pill" id="detail-status">Saved</span>
+              </div>
+
+              <div class="detail-block">
+                <h5>Transcript</h5>
+                <p id="detail-transcript"></p>
+              </div>
+
+              <div class="detail-block">
+                <h5>Summary</h5>
+                <p id="detail-summary"></p>
+              </div>
+
+              <div class="detail-block">
+                <h5>Takeaways</h5>
+                <ul id="detail-takeaways"></ul>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="recording-template">
+      <button class="recording-card" type="button">
+        <div>
+          <strong data-field="title"></strong>
+          <p data-field="meta"></p>
+        </div>
+        <span class="recording-arrow">→</span>
+      </button>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

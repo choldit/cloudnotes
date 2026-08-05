@@ -1,2 +1,2 @@
 # cloudnotes
-A note app I am building learn DevOp and AWS bit by bit
+A note app I am building learn DevOp and AWS bit by bit.
